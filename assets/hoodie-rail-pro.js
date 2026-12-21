@@ -5,16 +5,9 @@
   root.dataset.ready = "true";
   const $ = (s) => root.querySelector(s);
   const products = JSON.parse($(".hrl-data").textContent);
-  const artwork = JSON.parse($(".hrl-art-data").textContent);
-  // The reference rail repeats five colors. Repeat real collection products only
-  // for the visual rail; each copy retains the original product and variants.
-  const PRODUCTS = products.length ? Array.from({length: Math.max(19, products.length)}, (_, i) => products[i % products.length]) : [];
-  const artFor = (product, view) => {
-    if (root.dataset.art !== "true") return null;
-    const text = [product.railColor, ...product.variants.flatMap(v => v.options)].join(" ").toLowerCase();
-    const color = Object.keys(artwork).find(c => text.includes(c)) || (text.includes("gray") ? "grey" : null);
-    return color ? artwork[color][view] : null;
-  };
+  // Only real products and images from the selected Shopify collection.
+  const PRODUCTS = products;
+  const artFor = () => null;
   const CFG = { first: 90, pitch: 111, push: 72, height: 470, endAt: 990, turn: 0.34 };
   const stage = $(".hrl-stage"), list = $(".hrl-items"), rail = $(".hrl-rail"), info = $(".hrl-info");
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
