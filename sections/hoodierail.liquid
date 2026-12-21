@@ -1,0 +1,250 @@
+{{ 'hoodie-rail.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign collection = section.settings.collection
+  assign max_products = section.settings.products_to_show | default: 12
+  assign heading = section.settings.heading
+  assign kicker = section.settings.kicker
+  assign show_hangers = section.settings.show_hangers
+  assign blend_images = section.settings.blend_images
+-%}
+
+<div
+  class="hrl-section{% if blend_images %} hrl--blend{% endif %}{% unless show_hangers %} hrl--no-hangers{% endunless %}"
+  id="HoodieRail-{{ section.id }}"
+  data-hrl-root
+  data-money-format="{{ shop.money_format | escape }}"
+  data-hanger-front="{{ 'hrl-hanger-front.png' | asset_url }}"
+  data-hanger-side="{{ 'hrl-hanger-side.png' | asset_url }}"
+  data-show-hangers="{% if show_hangers %}true{% else %}false{% endif %}"
+>
+  <div
+    class="hrl"
+    style="
+      --hrl-bg-start: {{ section.settings.background_start }};
+      --hrl-bg-mid: {{ section.settings.background_mid }};
+      --hrl-bg-end: {{ section.settings.background_end }};
+    "
+    aria-label="{{ heading | default: collection.title | escape }}"
+  >
+    <header class="hrl-head">
+      {%- if kicker != blank -%}
+        <p class="hrl-kicker">{{ kicker | escape }}</p>
+      {%- endif -%}
+      {%- if heading != blank -%}
+        <h2 class="hrl-heading">{{ heading | escape }}</h2>
+      {%- elsif collection != blank -%}
+        <h2 class="hrl-heading">{{ collection.title | escape }}</h2>
+      {%- endif -%}
+    </header>
+
+    {%- if collection != blank and collection.products_count > 0 -%}
+      <div class="hrl-stage">
+        <svg class="hrl-rail" preserveAspectRatio="none" aria-hidden="true"><path></path></svg>
+        <div class="hrl-items"></div>
+      </div>
+      <div class="hrl-foot">
+        <p class="hrl-info" aria-live="polite"><span class="hrl-name"></span><span class="hrl-price"></span></p>
+        <div class="hrl-progress" aria-hidden="true"><span></span></div>
+      </div>
+
+      <script type="application/json" data-hrl-products>
+        [
+          {%- for product in collection.products limit: max_products -%}
+            {%- liquid
+              assign front_image = product.featured_image
+              assign side_image = product.featured_image
+              for image in product.images
+                assign image_alt = image.alt | default: '' | downcase
+                if image_alt contains 'side' or image_alt contains 'profile'
+                  assign side_image = image
+                  break
+                endif
+              endfor
+              assign on_sale = false
+              if product.compare_at_price > product.price
+                assign on_sale = true
+              endif
+            -%}
+            {
+              "id": {{ product.id | json }},
+              "title": {{ product.title | json }},
+              "url": {{ product.url | json }},
+              "price": {{ product.price | json }},
+              "priceFormatted": {{ product.price | money | json }},
+              "priceTag": {{ product.price | money_without_trailing_zeros | json }},
+              "compareAt": {{ product.compare_at_price | default: 0 | json }},
+              "sale": {{ on_sale | json }},
+              "available": {{ product.available | json }},
+              "hasOnlyDefaultVariant": {{ product.has_only_default_variant | json }},
+              "description": {{ product.description | strip_html | truncate: 280 | json }},
+              "front": {% if front_image %}{{ front_image | image_url: width: 700 | json }}{% else %}null{% endif %},
+              "side": {% if side_image %}{{ side_image | image_url: width: 500 | json }}{% else %}null{% endif %},
+              "images": [
+                {%- for image in product.images -%}
+                  {{ image | image_url: width: 1000 | json }}{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ],
+              "options": [
+                {%- unless product.has_only_default_variant -%}
+                  {%- for option in product.options_with_values -%}
+                    {
+                      "name": {{ option.name | json }},
+                      "position": {{ option.position | json }},
+                      "values": [
+                        {%- for value in option.values -%}
+                          {%- liquid
+                            assign value_name = value.name | default: value
+                            assign swatch_color = ''
+                            if value.swatch.color != blank
+                              assign swatch_color = value.swatch.color
+                            endif
+                          -%}
+                          {
+                            "name": {{ value_name | json }},
+                            "swatch": {% if swatch_color != blank %}{{ swatch_color | json }}{% else %}null{% endif %}
+                          }{% unless forloop.last %},{% endunless %}
+                        {%- endfor -%}
+                      ]
+                    }{% unless forloop.last %},{% endunless %}
+                  {%- endfor -%}
+                {%- endunless -%}
+              ],
+              "variants": [
+                {%- for variant in product.variants -%}
+                  {
+                    "id": {{ variant.id | json }},
+                    "available": {{ variant.available | json }},
+                    "price": {{ variant.price | json }},
+                    "priceFormatted": {{ variant.price | money | json }},
+                    "compareAt": {{ variant.compare_at_price | default: 0 | json }},
+                    "options": {{ variant.options | json }},
+                    "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1000 | json }}{% elsif front_image %}{{ front_image | image_url: width: 1000 | json }}{% else %}null{% endif %}
+                  }{% unless forloop.last %},{% endunless %}
+                {%- endfor -%}
+              ]
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      </script>
+    {%- else -%}
+      <p class="hrl-empty">
+        {%- if collection == blank -%}
+          Select a collection in the theme editor to show products on this rail.
+        {%- else -%}
+          This collection has no products yet.
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+
+  {%- if collection != blank and collection.products_count > 0 -%}
+    <dialog class="hrl-modal" aria-labelledby="hrl-title-{{ section.id }}">
+      <button type="button" class="hrl-m-close" aria-label="Close">×</button>
+      <div class="hrl-m-grid">
+        <div class="hrl-m-media">
+          <div class="hrl-m-view">
+            <img class="hrl-m-img" alt="" width="600" height="600">
+            <button type="button" class="hrl-m-nav hrl-m-prev" data-nav="-1" aria-label="Previous image">‹</button>
+            <button type="button" class="hrl-m-nav hrl-m-next" data-nav="1" aria-label="Next image">›</button>
+          </div>
+        </div>
+        <div class="hrl-m-body">
+          <h2 class="hrl-m-title" id="hrl-title-{{ section.id }}"></h2>
+          <p class="hrl-m-price">
+            <span class="hrl-m-price-value"></span>
+            <span class="hrl-m-compare" hidden></span>
+            <span class="hrl-m-sale" hidden>SALE</span>
+          </p>
+          <p class="hrl-m-desc"></p>
+          <div data-hrl-options></div>
+          <p class="hrl-m-label">Quantity</p>
+          <div class="hrl-qty">
+            <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+            <output class="hrl-m-qty">1</output>
+            <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="hrl-m-add">Add to cart</button>
+          <p class="hrl-m-msg" role="status"></p>
+          <a class="hrl-m-link" href="#">View product</a>
+        </div>
+      </div>
+    </dialog>
+  {%- endif -%}
+</div>
+
+<script src="{{ 'hoodie-rail.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Hoodie Rail",
+  "tag": "section",
+  "class": "hoodie-rail-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Winter Edit"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Heavyweight Hoodies"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hangers",
+      "label": "Show hangers",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "blend_images",
+      "label": "Blend white product photo backgrounds",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background_start",
+      "label": "Background top",
+      "default": "#e4e2dd"
+    },
+    {
+      "type": "color",
+      "id": "background_mid",
+      "label": "Background middle",
+      "default": "#f4f3f0"
+    },
+    {
+      "type": "color",
+      "id": "background_end",
+      "label": "Background bottom",
+      "default": "#e8e6e2"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hoodie Rail"
+    }
+  ]
+}
+{% endschema %}

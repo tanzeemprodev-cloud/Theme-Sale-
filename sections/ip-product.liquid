@@ -1,0 +1,415 @@
+{% if product != blank %}
+  {% assign current_variant = product.selected_or_first_available_variant %}
+  {% assign fibre = product.metafields.custom.fibre.value %}
+  {% assign coating = product.metafields.custom.coating.value %}
+  {% assign dyes = product.metafields.custom.dyes.value %}
+  {% assign chlorine = product.metafields.custom.chlorine.value %}
+  {% assign sewing_thread = product.metafields.custom.sewing_thread.value %}
+  {% assign logo_print = product.metafields.custom.logo_print.value %}
+  {% assign made_in = product.metafields.custom.made_in.value %}
+  {% assign fabric_type = product.metafields.custom.fabric_type.value %}
+  {% assign fabric_weight = product.metafields.custom.fabric_weight.value %}
+  {% assign fibre_diameter = product.metafields.custom.fibre_diameter.value %}
+  {% assign wool_certification = product.metafields.custom.wool_certification.value %}
+  {% assign sleeve = product.metafields.custom.sleeve.value %}
+  {% assign fit = product.metafields.custom.fit.value %}
+  {% assign model_height = product.metafields.custom.model_height.value %}
+  {% assign model_size = product.metafields.custom.model_size.value %}
+  {% assign care = product.metafields.custom.care_instructions.value %}
+  {% assign shipping = product.metafields.custom.shipping_information.value %}
+  {% assign lab_report = product.metafields.custom.lab_report.value %}
+
+  <div class="ips-pdp">
+    <div class="ips-gallery" aria-label="Product images">
+      {% for image in product.images %}
+        <figure class="ips-fig{% if forloop.first %} ips-lead{% endif %}">
+          <img
+            src="{{ image | image_url: width: 1200 }}"
+            alt="{{ image.alt | default: product.title | escape }}"
+            width="{{ image.width }}"
+            height="{{ image.height }}"
+            loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+          >
+          <figcaption>
+            <span>Fig. {{ forloop.index | prepend: '00' | slice: -2, 2 }}</span>
+            <span>{{ image.alt | default: product.title | escape }}</span>
+          </figcaption>
+        </figure>
+      {% else %}
+        <div class="ips-empty">Add product images in Shopify Admin.</div>
+      {% endfor %}
+    </div>
+
+    <div class="ips-panel">
+      <div class="ips-crumb">
+        <a href="{{ routes.all_products_collection_url }}">Shop</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ product.title | escape }}</span>
+      </div>
+
+      <div class="ips-title">
+        <h1>{{ product.title | escape }}</h1>
+        <span class="ips-price" id="ips-price-{{ section.id }}">
+          {{ current_variant.price | default: product.price | money }}
+        </span>
+        <div class="ips-description">
+          {{ product.description }}
+        </div>
+        {% if current_variant.compare_at_price > current_variant.price %}
+          <span class="ips-compare-price" id="ips-compare-{{ section.id }}">
+            {{ current_variant.compare_at_price | money }}
+          </span>
+        {% else %}
+          <span class="ips-compare-price" id="ips-compare-{{ section.id }}" hidden></span>
+        {% endif %}
+      </div>
+
+      {% form 'product', product, id: product_form_id %}
+        <input
+          type="hidden"
+          name="id"
+          value="{{ current_variant.id }}"
+          data-ips-variant-id
+        >
+
+        {% unless product.has_only_default_variant %}
+          {% for option in product.options_with_values %}
+            <div class="ips-opt" data-ips-option-group>
+              <div class="ips-opt-head">
+                <span>{{ option.name | escape }}</span>
+                <span class="ips-cur" data-ips-selected-value>
+                  {{ option.selected_value | default: option.values.first | escape }}
+                </span>
+              </div>
+
+              <div
+                class="ips-sizes"
+                role="group"
+                aria-label="{{ option.name | escape }}"
+              >
+                {% for value in option.values %}
+                  <button
+                    class="ips-option-button"
+                    type="button"
+                    data-option-position="{{ option.position }}"
+                    data-option-value="{{ value | escape }}"
+                    aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                  >
+                    {{ value | escape }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        {% endunless %}
+
+        <div class="ips-add">
+          <label for="ips-quantity-{{ section.id }}">Quantity</label>
+          <input
+            id="ips-quantity-{{ section.id }}"
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+          >
+
+          <button
+            class="ips-btn ips-btn-solid"
+            type="submit"
+            name="add"
+            data-ips-add
+            {% unless current_variant.available %}
+              disabled
+            {% endunless %}
+          >
+            {% if current_variant.available %}Add to bag{% else %}Sold out{% endif %}
+          </button>
+
+          <div class="ips-msg" data-ips-message aria-live="polite"></div>
+
+          <div class="ips-assure">
+            <span>Free shipping in the Netherlands</span>
+            <span>30-day returns</span>
+          </div>
+        </div>
+      {% endform %}
+
+      <div class="ips-acc">
+        {% if fibre != blank
+          or coating != blank
+          or dyes != blank
+          or chlorine != blank
+          or sewing_thread != blank
+          or logo_print != blank
+          or made_in != blank
+          or lab_report != blank
+        %}
+          <details open>
+            <summary>The label <span class="ips-pm" aria-hidden="true"></span></summary>
+            <div class="ips-body">
+              <div class="ips-spec" role="table" aria-label="Product label">
+                {% if fibre != blank %}
+                  <div class="ips-r" role="row">
+                    <span class="ips-k" role="cell">Fibre</span>
+                    <span class="ips-v" role="cell">{{ fibre | escape }}</span>
+                    <span role="cell"><span class="ips-chip ips-lab">Tested</span></span>
+                  </div>
+                {% endif %}
+                {% if coating != blank %}
+                  <div class="ips-r" role="row">
+                    <span class="ips-k" role="cell">Coating</span>
+                    <span class="ips-v" role="cell">{{ coating | escape }}</span>
+                    <span role="cell"><span class="ips-chip ips-lab">Tested</span></span>
+                  </div>
+                {% endif %}
+                {% if dyes != blank %}
+                  <div class="ips-r" role="row">
+                    <span class="ips-k" role="cell">Dyes</span>
+                    <span class="ips-v" role="cell">{{ dyes | escape }}</span>
+                    <span role="cell"><span class="ips-chip ips-cert">Certified</span></span>
+                  </div>
+                {% endif %}
+                {% if chlorine != blank %}
+                  <div class="ips-r" role="row">
+                    <span class="ips-k" role="cell">Chlorine</span>
+                    <span class="ips-v" role="cell">{{ chlorine | escape }}</span>
+                    <span role="cell"><span class="ips-chip ips-decl">Supplier info</span></span>
+                  </div>
+                {% endif %}
+                {% if sewing_thread != blank %}
+                  <div class="ips-r" role="row">
+                    <span class="ips-k" role="cell">Sewing thread</span>
+                    <span class="ips-v" role="cell">{{ sewing_thread | escape }}</span>
+                    <span role="cell"><span class="ips-chip ips-decl">Supplier info</span></span>
+                  </div>
+                {% endif %}
+                {% if logo_print != blank %}
+                  <div class="ips-r" role="row">
+                    <span class="ips-k" role="cell">Logo print</span>
+                    <span class="ips-v" role="cell">{{ logo_print | escape }}</span>
+                    <span role="cell"><span class="ips-chip ips-decl">Supplier info</span></span>
+                  </div>
+                {% endif %}
+                {% if made_in != blank %}
+                  <div class="ips-r" role="row">
+                    <span class="ips-k" role="cell">Made in</span>
+                    <span class="ips-v" role="cell">{{ made_in | escape }}</span>
+                    <span role="cell"><span class="ips-chip ips-decl">Supplier info</span></span>
+                  </div>
+                {% endif %}
+              </div>
+              {% if lab_report != blank %}
+                <div class="ips-spec-foot">
+                  <a class="ips-link" href="{{ lab_report.url }}">View lab report</a>
+                </div>
+              {% endif %}
+            </div>
+          </details>
+        {% endif %}
+
+        {% if fabric_type != blank
+          or fabric_weight != blank
+          or fibre_diameter != blank
+          or wool_certification != blank
+          or sleeve != blank
+        %}
+          <details>
+            <summary>Fabric &amp; details <span class="ips-pm" aria-hidden="true"></span></summary>
+            <div class="ips-body ips-spec">
+              {% if fabric_type != blank %}
+                <div class="ips-r">
+                  <span class="ips-k">Fabric</span><span class="ips-v">{{ fabric_type | escape }}</span>
+                </div>
+              {% endif %}
+              {% if fabric_weight != blank %}
+                <div class="ips-r">
+                  <span class="ips-k">Weight</span><span class="ips-v">{{ fabric_weight | escape }}</span>
+                </div>
+              {% endif %}
+              {% if fibre_diameter != blank %}
+                <div class="ips-r">
+                  <span class="ips-k">Fibre diameter</span><span class="ips-v">{{ fibre_diameter | escape }}</span>
+                </div>
+              {% endif %}
+              {% if wool_certification != blank %}
+                <div class="ips-r">
+                  <span class="ips-k">Wool</span><span class="ips-v">{{ wool_certification | escape }}</span>
+                </div>
+              {% endif %}
+              {% if sleeve != blank %}
+                <div class="ips-r">
+                  <span class="ips-k">Sleeve</span><span class="ips-v">{{ sleeve | escape }}</span>
+                </div>
+              {% endif %}
+            </div>
+          </details>
+        {% endif %}
+
+        {% if fit != blank or model_height != blank or model_size != blank %}
+          <details id="sizefit-{{ section.id }}">
+            <summary>Size &amp; fit <span class="ips-pm" aria-hidden="true"></span></summary>
+            <div class="ips-body">
+              {% if fit != blank %}
+                <p>{{ fit | escape }}</p>
+              {% endif %}
+              {% if model_height != blank or model_size != blank %}
+                <p>
+                  {% if model_height != blank %}Model is {{ model_height | escape }}{% endif %}
+                  {% if model_height != blank and model_size != blank %} and wears size {% endif %}
+                  {% if model_size != blank %}{{ model_size | escape }}{% endif %}.
+                </p>
+              {% endif %}
+              <p>Use the available product variants to select your size.</p>
+            </div>
+          </details>
+        {% endif %}
+
+        {% if care != blank %}
+          <details>
+            <summary>Care <span class="ips-pm" aria-hidden="true"></span></summary>
+            <div class="ips-body ips-care">
+              {{ care | escape | newline_to_br }}
+            </div>
+          </details>
+        {% endif %}
+
+        {% if shipping != blank %}
+          <details>
+            <summary>Shipping &amp; returns <span class="ips-pm" aria-hidden="true"></span></summary>
+            <div class="ips-body">
+              {{ shipping | escape | newline_to_br }}
+            </div>
+          </details>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="ips-data-{{ section.id }}">
+    {
+      "productId": {{ product.id | json }},
+      "moneyFormat": {{ shop.money_format | json }},
+      "variants": [
+        {% for variant in product.variants %}
+          {
+            "id": {{ variant.id | json }},
+            "available": {{ variant.available | json }},
+            "price": {{ variant.price | json }},
+            "compareAtPrice": {{ variant.compare_at_price | default: 0 | json }},
+            "options": {{ variant.options | json }},
+            "priceFormatted": {{ variant.price | money | json }},
+            "compareAtPriceFormatted": {{ variant.compare_at_price | money | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }
+  </script>
+
+  <script>
+    (() => {
+      const root = document.querySelector('#shopify-section-{{ section.id }}');
+      if (!root || root.dataset.ipsInitialized === 'true') return;
+      root.dataset.ipsInitialized = 'true';
+
+      const dataElement = root.querySelector('#ips-data-{{ section.id }}');
+      const form = root.querySelector('#ips-form-{{ section.id }}');
+      if (!dataElement || !form) return;
+
+      const data = JSON.parse(dataElement.textContent);
+      const variantInput = form.querySelector('[data-ips-variant-id]');
+      const priceElement = root.querySelector('#ips-price-{{ section.id }}');
+      const compareElement = root.querySelector('#ips-compare-{{ section.id }}');
+      const addButton = form.querySelector('[data-ips-add]');
+      const message = form.querySelector('[data-ips-message]');
+      const groups = [...form.querySelectorAll('[data-ips-option-group]')];
+
+      function selectedOptions() {
+        return groups.map((group) => {
+          const selected = group.querySelector('[aria-pressed="true"]');
+          return selected ? selected.dataset.optionValue : null;
+        });
+      }
+
+      function updateVariant() {
+        const options = selectedOptions();
+        const variant = data.variants.find((item) => item.options.every((value, index) => value === options[index]));
+
+        if (!variant) {
+          variantInput.value = '';
+          addButton.disabled = true;
+          addButton.textContent = 'Unavailable';
+          message.textContent = 'This combination is unavailable.';
+          return;
+        }
+
+        variantInput.value = variant.id;
+        priceElement.textContent = variant.priceFormatted;
+
+        if (compareElement) {
+          if (variant.compareAtPrice > variant.price) {
+            compareElement.hidden = false;
+            compareElement.textContent = variant.compareAtPriceFormatted;
+          } else {
+            compareElement.hidden = true;
+            compareElement.textContent = '';
+          }
+        }
+
+        addButton.disabled = !variant.available;
+        addButton.textContent = variant.available ? 'Add to bag' : 'Sold out';
+        message.textContent = variant.available ? '' : 'This variant is sold out.';
+
+        groups.forEach((group) => {
+          const buttons = [...group.querySelectorAll('[data-option-value]')];
+          buttons.forEach((button) => {
+            const position = Number(button.dataset.optionPosition) - 1;
+            const candidateOptions = [...options];
+            candidateOptions[position] = button.dataset.optionValue;
+
+            const candidate = data.variants.find((item) =>
+              item.options.every((value, index) => value === candidateOptions[index])
+            );
+
+            button.disabled = !candidate || !candidate.available;
+          });
+
+          const current = group.querySelector('[aria-pressed="true"]');
+          const label = group.querySelector('[data-ips-selected-value]');
+          if (current && label) label.textContent = current.dataset.optionValue;
+        });
+      }
+
+      groups.forEach((group) => {
+        group.querySelectorAll('[data-option-value]').forEach((button) => {
+          button.addEventListener('click', () => {
+            group.querySelectorAll('[data-option-value]').forEach((item) => {
+              item.setAttribute('aria-pressed', String(item === button));
+            });
+            updateVariant();
+          });
+        });
+      });
+
+      form.addEventListener('submit', (event) => {
+        if (!variantInput.value) {
+          event.preventDefault();
+          message.textContent = 'Please select an available variant.';
+        }
+      });
+
+      updateVariant();
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Main Product",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Main Product"
+    }
+  ]
+}
+{% endschema %}
