@@ -307,11 +307,22 @@
         "background_mid": "#f4f3f0",
         "background_end": "#e8e6e2"
       }
+    },
+    "hoodie_rail_gkJeRJ": {
+      "type": "hoodie-rail",
+      "name": "Hoodie rail",
+      "settings": {
+        "kicker": "Winter Edit",
+        "heading": "Heavyweight Hoodies",
+        "collection": "hoodie",
+        "limit": 19
+      }
     }
   },
   "order": [
     "hero_jVaWmY",
     "product_list_fa6P9H",
-    "hoodierail_C8RTEW"
+    "hoodierail_C8RTEW",
+    "hoodie_rail_gkJeRJ"
   ]
 }
