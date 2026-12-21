@@ -5,8 +5,6 @@
   data-hanger-front="{{ 'hoodie-hanger-front.png' | asset_url }}"
   data-hanger-side="{{ 'hoodie-hanger-side.png' | asset_url }}"
   data-root="{{ routes.root_url }}"
-  data-art="{% if section.settings.use_art %}true{% else %}false{% endif %}"
-  data-art-base="{{ 'hrl-front-navy.png' | asset_url }}"
 >
   <section class="hrl" aria-label="{{ section.settings.heading | escape }}">
     <div class="hrl-head">
@@ -50,15 +48,6 @@
       </div>
     </div>
   </dialog>
-  <script type="application/json" class="hrl-art-data">
-    {
-    "navy": {"front": {{ 'hrl-front-navy.png' | asset_url | json }}, "side": {{ 'hrl-side-navy.png' | asset_url | json }}},
-    "grey": {"front": {{ 'hrl-front-grey.png' | asset_url | json }}, "side": {{ 'hrl-side-grey.png' | asset_url | json }}},
-    "black": {"front": {{ 'hrl-front-black.png' | asset_url | json }}, "side": {{ 'hrl-side-black.png' | asset_url | json }}},
-    "cream": {"front": {{ 'hrl-front-cream.png' | asset_url | json }}, "side": {{ 'hrl-side-cream.png' | asset_url | json }}},
-    "olive": {"front": {{ 'hrl-front-olive.png' | asset_url | json }}, "side": {{ 'hrl-side-olive.png' | asset_url | json }}}
-    }
-  </script>
   <script type="application/json" class="hrl-data">
     [
     {% for product in section.settings.collection.products limit: section.settings.limit %}
@@ -89,12 +78,6 @@
   "settings": [
     { "type": "text", "id": "kicker", "label": "Eyebrow", "default": "Winter Edit" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Heavyweight Hoodies" },
-    {
-      "type": "checkbox",
-      "id": "use_art",
-      "label": "Use original hoodie artwork for matching colors",
-      "default": true
-    },
     { "type": "collection", "id": "collection", "label": "Collection" },
     { "type": "range", "id": "limit", "label": "Product limit", "min": 1, "max": 50, "default": 19 }
   ],
