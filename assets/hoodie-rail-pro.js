@@ -4,7 +4,17 @@
   if (!root || !root.classList.contains("hrl-wrap") || root.dataset.ready) return;
   root.dataset.ready = "true";
   const $ = (s) => root.querySelector(s);
-  const PRODUCTS = JSON.parse($(".hrl-data").textContent);
+  const products = JSON.parse($(".hrl-data").textContent);
+  const artwork = JSON.parse($(".hrl-art-data").textContent);
+  // The reference rail repeats five colors. Repeat real collection products only
+  // for the visual rail; each copy retains the original product and variants.
+  const PRODUCTS = products.length ? Array.from({length: Math.max(19, products.length)}, (_, i) => products[i % products.length]) : [];
+  const artFor = (product, view) => {
+    if (root.dataset.art !== "true") return null;
+    const text = [product.railColor, ...product.variants.flatMap(v => v.options)].join(" ").toLowerCase();
+    const color = Object.keys(artwork).find(c => text.includes(c)) || (text.includes("gray") ? "grey" : null);
+    return color ? artwork[color][view] : null;
+  };
   const CFG = { first: 90, pitch: 111, push: 72, height: 470, endAt: 990, turn: 0.34 };
   const stage = $(".hrl-stage"), list = $(".hrl-items"), rail = $(".hrl-rail"), info = $(".hrl-info");
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -22,7 +32,9 @@
     hanger.alt = "";
     const cloth = document.createElement("img");
     cloth.className = "hrl-cloth";
-    cloth.src = product.images[view === "front" ? 0 : Math.min(1, product.images.length - 1)] || "";
+    const originalArt = artFor(product, view);
+    cloth.src = originalArt || product.images[view === "front" ? 0 : Math.min(1, product.images.length - 1)] || "";
+    if (!originalArt) cloth.classList.add("hrl-product-photo");
     cloth.alt = "";
     art.append(hanger, cloth);
     return art;
@@ -46,7 +58,7 @@
     return { el, product, name: product.title, price: product.price, sale, i, p: 0, x: 0, angle: 0, spin: 0,
       sideEl: el.children[0], frontEl: el.children[1] };
   });
-  if (!items.length) { stage.hidden = true; return; }
+  if (!items.length) { root.hidden = true; return; }
 
   let scale = 1, view = 1280, max = 0, scroll = 0, target = 0, fling = 0;
   let hover = null, pinned = null, shown, drag = null;
