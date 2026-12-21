@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heavyweight Hoodies</title>
+<link rel="stylesheet" href="style.css?v=3">
+<style>
+.hrl-head{position:absolute;top:34px;left:0;right:0;z-index:5;display:flex;flex-direction:column;align-items:center;width:100%;text-align:center;pointer-events:none}
+.hrl-kicker{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#8a8782}
+.hrl-head h1{margin:0;font-size:clamp(28px,4.2vw,46px);font-weight:500;letter-spacing:.02em;text-align:center;color:#1a1a1a}
+</style>
+</head>
+<body>
+<section class="hrl" aria-label="New collection">
+  <header class="hrl-head">
+    <p class="hrl-kicker">Winter Edit</p>
+    <h1>Heavyweight Hoodies</h1>
+  </header>
+  <div class="hrl-stage">
+    <svg class="hrl-rail" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+    <div class="hrl-items"></div>
+  </div>
+  <div class="hrl-foot">
+    <p class="hrl-info" aria-live="polite"><span class="hrl-name"></span><span class="hrl-price"></span></p>
+    <div class="hrl-progress" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+<dialog class="hrl-modal" aria-labelledby="hrl-title">
+  <button type="button" class="hrl-m-close" aria-label="Close">×</button>
+  <div class="hrl-m-grid">
+    <div class="hrl-m-media">
+      <div class="hrl-m-view">
+        <img class="hrl-m-img" alt="">
+        <button type="button" class="hrl-m-nav hrl-m-prev" data-nav="-1" aria-label="Previous image">‹</button>
+        <button type="button" class="hrl-m-nav hrl-m-next" data-nav="1" aria-label="Next image">›</button>
+      </div>
+    </div>
+    <div class="hrl-m-body">
+      <h2 class="hrl-m-title" id="hrl-title"></h2>
+      <p class="hrl-m-price">$199.00 <span class="hrl-m-sale" hidden>SALE</span></p>
+      <p class="hrl-m-desc"></p>
+      <p>Color: <span class="hrl-m-color"></span></p>
+      <div class="hrl-m-row"><button type="button" class="hrl-swatch hrl-swatch--navy" data-color="navy" aria-label="navy"></button><button type="button" class="hrl-swatch hrl-swatch--black" data-color="black" aria-label="black"></button><button type="button" class="hrl-swatch hrl-swatch--grey" data-color="grey" aria-label="grey"></button><button type="button" class="hrl-swatch hrl-swatch--cream" data-color="cream" aria-label="cream"></button><button type="button" class="hrl-swatch hrl-swatch--olive" data-color="olive" aria-label="olive"></button></div>
+      <p>Size</p>
+      <div class="hrl-m-row"><button type="button" data-size="S">S</button><button type="button" data-size="M">M</button><button type="button" data-size="L">L</button><button type="button" data-size="XL">XL</button></div>
+      <p>Quantity</p>
+      <div class="hrl-qty">
+        <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+        <output class="hrl-m-qty">1</output>
+        <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+      </div>
+      <button type="button" class="hrl-m-add"></button>
+      <p class="hrl-m-msg" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<script src="script.js"></script>
+</body>
+</html>

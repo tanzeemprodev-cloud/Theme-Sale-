@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit — Shoe Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section class="nks-root" id="nksRoot" aria-label="Shoe slider">
+  <div class="nks-glow" aria-hidden="true"></div>
+  <div class="nks-stage" id="nksStage"></div>
+
+  <header class="nks-top">
+    <div class="nks-logo">Orbit</div>
+    <div class="nks-topnote">Studio Series · 04</div>
+  </header>
+
+  <div class="nks-info">
+    <div class="nks-count" id="nksCount">01 / 04</div>
+    <div class="nks-kicker" id="nksKicker"></div>
+    <h2 class="nks-title" id="nksTitle"></h2>
+    <p class="nks-blurb" id="nksBlurb"></p>
+    <div class="nks-meta">
+      <div class="nks-price" id="nksPrice"></div>
+      <button class="nks-link" id="nksView" type="button">View details <span>→</span></button>
+    </div>
+    <div class="nks-sizeblock">
+      <div class="nks-sizelabel"><span>Shoe size</span><span id="nksSizeLive">Select</span></div>
+      <div class="nks-sizes" id="nksSizes" role="group" aria-label="Shoe size"></div>
+    </div>
+  </div>
+
+  <div class="nks-wheelbox">
+    <div class="nks-rail" id="nksRail" role="group" aria-label="Colorways"></div>
+    <div class="nks-wheelrow">
+      <span id="nksWFrom">01</span>
+      <div class="nks-wheel" id="nksWheel" role="slider" tabindex="0" aria-label="Drag the wheel" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><i class="nks-tick"></i></div>
+      <span id="nksWTo">04</span>
+    </div>
+    <div class="nks-hint">Drag to rotate</div>
+  </div>
+
+  <div class="nks-detail" id="nksDetail" role="dialog" aria-modal="true" aria-label="Product details" aria-hidden="true">
+    <button class="nks-close" id="nksClose" type="button" aria-label="Close">Close <span>✕</span></button>
+    <div class="nks-dshoe" id="nksDShoe"></div>
+    <div class="nks-dpanel">
+      <div class="nks-kicker" id="nksDKicker"></div>
+      <h3 class="nks-dname" id="nksDName"></h3>
+      <p class="nks-blurb nks-dblurb" id="nksDBlurb"></p>
+      <div class="nks-dprice" id="nksDPrice"></div>
+      <div class="nks-sizehead"><span>Shoe size</span><span id="nksSizeVal">—</span></div>
+      <div class="nks-dsizes" id="nksDSizes"></div>
+      <button class="nks-add" id="nksAdd" type="button" disabled>Add to bag</button>
+      <button class="nks-link nks-link-ghost" type="button" id="nksFull">View full details <span>→</span></button>
+    </div>
+    <div class="nks-dnav">
+      <div class="nks-thumbs" id="nksThumbs"></div>
+      <div class="nks-pager">
+        <button class="nks-arrow" id="nksPrev" type="button" aria-label="Previous">←</button>
+        <span id="nksDCount">01 / 04</span>
+        <button class="nks-arrow" id="nksNext" type="button" aria-label="Next">→</button>
+      </div>
+      <span></span>
+    </div>
+  </div>
+</section>
+
+<script src="js/script.js"></script>
+</body>
+</html>
