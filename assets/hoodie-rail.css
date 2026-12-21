@@ -267,6 +267,14 @@
   position: absolute;
 }
 
+.hrl-hanger {
+  pointer-events: none;
+}
+
+.hrl-cloth {
+  z-index: 1;
+}
+
 .hrl-side .hrl-cloth {
   left: 0;
   top: 16px;
@@ -300,6 +308,14 @@
   top: -10px;
   width: 96px !important;
   height: auto !important;
+}
+
+.hrl-item--single .hrl-front {
+  display: none;
+}
+
+.hrl-item--single .hrl-side {
+  opacity: 1;
 }
 
 .hrl--blend .hrl-cloth {

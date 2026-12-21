@@ -53,7 +53,10 @@
           {%- for product in collection.products limit: max_products -%}
             {%- liquid
               assign front_image = product.featured_image
-              assign side_image = product.featured_image
+              assign side_image = blank
+              if product.images.size > 1
+                assign side_image = product.images[1]
+              endif
               for image in product.images
                 assign image_alt = image.alt | default: '' | downcase
                 if image_alt contains 'side' or image_alt contains 'profile'
@@ -61,6 +64,12 @@
                   break
                 endif
               endfor
+              assign has_side_view = false
+              if side_image != blank and front_image != blank and side_image.id != front_image.id
+                assign has_side_view = true
+              else
+                assign side_image = front_image
+              endif
               assign on_sale = false
               if product.compare_at_price > product.price
                 assign on_sale = true
@@ -80,6 +89,7 @@
               "description": {{ product.description | strip_html | truncate: 280 | json }},
               "front": {% if front_image %}{{ front_image | image_url: width: 700 | json }}{% else %}null{% endif %},
               "side": {% if side_image %}{{ side_image | image_url: width: 500 | json }}{% else %}null{% endif %},
+              "hasSideView": {{ has_side_view | json }},
               "images": [
                 {%- for image in product.images -%}
                   {{ image | image_url: width: 1000 | json }}{% unless forloop.last %},{% endunless %}

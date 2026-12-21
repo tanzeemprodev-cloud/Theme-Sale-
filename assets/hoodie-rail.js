@@ -131,8 +131,13 @@
 
     const hung = (view, src, alt) => {
       const hanger = view === "front" ? hangerFront : hangerSide;
+      const fallback = hangerFront || hangerSide;
       return `<span class="hrl-art hrl-${view}">
-        ${showHangers && hanger ? `<img class="hrl-hanger" src="${hanger}" alt="" draggable="false">` : ""}
+        ${
+          showHangers && hanger
+            ? `<img class="hrl-hanger" src="${hanger}" alt="" draggable="false" onerror="this.onerror=null;this.src='${fallback}'">`
+            : ""
+        }
         ${src ? `<img class="hrl-cloth" src="${src}" alt="${alt}" draggable="false">` : ""}
       </span>`;
     };
@@ -146,6 +151,8 @@
         `${product.title}, ${product.priceFormatted}${product.sale ? ", on sale" : ""}`
       );
       const alt = product.title.replace(/"/g, "&quot;");
+      const hasSideView = Boolean(product.hasSideView && product.side && product.side !== product.front);
+      if (!hasSideView) el.classList.add("hrl-item--single");
       el.innerHTML =
         hung("side", product.side || product.front, alt) +
         hung("front", product.front, alt) +
@@ -155,6 +162,7 @@
       return {
         el,
         product,
+        hasSideView,
         i,
         p: 0,
         x: 0,
@@ -165,6 +173,7 @@
       };
     });
 
+    const pitch = CFG.pitch;
     let scale = 1;
     let view = 1280;
     let max = 0;
@@ -186,7 +195,7 @@
       scale = clamp(w / 1280, 0.68, 1.5);
       view = w / scale;
       const end = view * (CFG.endAt / 1280);
-      max = Math.max(0, CFG.first + (items.length - 1) * CFG.pitch - end);
+      max = Math.max(0, CFG.first + (items.length - 1) * pitch - end);
       target = clamp(target, 0, max);
       stage.style.height = `${CFG.height * scale}px`;
       list.style.transform = `scale(${scale})`;
@@ -210,7 +219,7 @@
       for (const it of items) {
         it.p = clamp(it.p + (it === on ? dt : -dt) / CFG.turn, 0, 1);
         const e = ease(it.p);
-        it.x = CFG.first + it.i * CFG.pitch - scroll + shift + CFG.push * e;
+        it.x = CFG.first + it.i * pitch - scroll + shift + CFG.push * e;
         shift += CFG.push * 2 * e;
 
         const goal = clamp(speed * 0.008, -9, 9) * (1 - e);
@@ -222,12 +231,18 @@
         it.el.style.transform = `translate(${it.x}px,${railY(it.x) - (1 - ease(intro)) * 24}px) rotate(${it.angle}deg)`;
         it.el.style.zIndex = it === on ? 2 : 1;
 
-        const a = clamp(it.p * 2, 0, 1);
-        const b = clamp(it.p * 2 - 1, 0, 1);
-        it.sideEl.style.transform = `scaleX(${1 - 0.88 * ease(a)})`;
-        it.sideEl.style.opacity = 1 - clamp(b * 2, 0, 1);
-        it.frontEl.style.transform = `scaleX(${0.4 + 0.6 * ease(b)})`;
-        it.frontEl.style.opacity = clamp(b * 1.6, 0, 1);
+        if (it.hasSideView) {
+          const a = clamp(it.p * 2, 0, 1);
+          const b = clamp(it.p * 2 - 1, 0, 1);
+          it.sideEl.style.transform = `scaleX(${1 - 0.88 * ease(a)})`;
+          it.sideEl.style.opacity = 1 - clamp(b * 2, 0, 1);
+          it.frontEl.style.transform = `scaleX(${0.4 + 0.6 * ease(b)})`;
+          it.frontEl.style.opacity = clamp(b * 1.6, 0, 1);
+        } else {
+          it.sideEl.style.opacity = 1;
+          it.sideEl.style.transform = "scaleX(1)";
+          it.frontEl.style.opacity = 0;
+        }
       }
 
       if (on !== shown) {
@@ -250,7 +265,7 @@
       const box = stage.getBoundingClientRect();
       const x = (event.clientX - box.left) / scale;
       const y = (event.clientY - box.top) / scale;
-      const reach = (it) => (it === hover || it === pinned ? 108 : CFG.pitch / 2);
+      const reach = (it) => (it === hover || it === pinned ? 108 : pitch / 2);
       return (
         items.find(
           (it) =>
@@ -341,7 +356,7 @@
 
     function reveal(it) {
       pinned = it;
-      const x = CFG.first + it.i * CFG.pitch;
+      const x = CFG.first + it.i * pitch;
       target = clamp(target, x - view + 220, x - 100);
       target = clamp(target, 0, max);
     }
