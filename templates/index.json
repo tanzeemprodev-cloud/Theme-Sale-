@@ -300,12 +300,7 @@
         "kicker": "Winter Edit",
         "heading": "Heavyweight Hoodies",
         "collection": "hoodie",
-        "products_to_show": 19,
-        "show_hangers": true,
-        "blend_images": false,
-        "background_start": "#e4e2dd",
-        "background_mid": "#f4f3f0",
-        "background_end": "#e8e6e2"
+        "products_to_show": 19
       }
     },
     "hoodie_rail_gkJeRJ": {

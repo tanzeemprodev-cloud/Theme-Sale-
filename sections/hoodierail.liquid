@@ -2,39 +2,28 @@
 
 {%- liquid
   assign collection = section.settings.collection
-  assign max_products = section.settings.products_to_show | default: 12
+  assign max_products = section.settings.products_to_show | default: 19
   assign heading = section.settings.heading
   assign kicker = section.settings.kicker
-  assign show_hangers = section.settings.show_hangers
-  assign blend_images = section.settings.blend_images
 -%}
 
 <div
-  class="hrl-section{% if blend_images %} hrl--blend{% endif %}{% unless show_hangers %} hrl--no-hangers{% endunless %}"
+  class="hrl-section"
   id="HoodieRail-{{ section.id }}"
   data-hrl-root
   data-money-format="{{ shop.money_format | escape }}"
   data-hanger-front="{{ 'hrl-hanger-front.png' | asset_url }}"
   data-hanger-side="{{ 'hrl-hanger-side.png' | asset_url }}"
-  data-show-hangers="{% if show_hangers %}true{% else %}false{% endif %}"
 >
-  <div
-    class="hrl"
-    style="
-      --hrl-bg-start: {{ section.settings.background_start }};
-      --hrl-bg-mid: {{ section.settings.background_mid }};
-      --hrl-bg-end: {{ section.settings.background_end }};
-    "
-    aria-label="{{ heading | default: collection.title | escape }}"
-  >
+  <section class="hrl" aria-label="{{ heading | default: collection.title | escape }}">
     <header class="hrl-head">
       {%- if kicker != blank -%}
         <p class="hrl-kicker">{{ kicker | escape }}</p>
       {%- endif -%}
       {%- if heading != blank -%}
-        <h2 class="hrl-heading">{{ heading | escape }}</h2>
+        <h1>{{ heading | escape }}</h1>
       {%- elsif collection != blank -%}
-        <h2 class="hrl-heading">{{ collection.title | escape }}</h2>
+        <h1>{{ collection.title | escape }}</h1>
       {%- endif -%}
     </header>
 
@@ -52,29 +41,62 @@
         [
           {%- for product in collection.products limit: max_products -%}
             {%- liquid
-              assign front_image = product.featured_image
-              assign side_image = blank
+              assign color_key = ''
+              assign title_down = product.title | downcase
+              assign color_blob = title_down
+              for variant in product.variants
+                assign color_blob = color_blob | append: ' ' | append: variant.title | downcase
+              endfor
+              if color_blob contains 'olive'
+                assign color_key = 'olive'
+              elsif color_blob contains 'cream'
+                assign color_key = 'cream'
+              elsif color_blob contains 'grey' or color_blob contains 'gray'
+                assign color_key = 'grey'
+              elsif color_blob contains 'black'
+                assign color_key = 'black'
+              elsif color_blob contains 'navy'
+                assign color_key = 'navy'
+              else
+                assign color_index = forloop.index0 | modulo: 5
+                if color_index == 0
+                  assign color_key = 'navy'
+                elsif color_index == 1
+                  assign color_key = 'grey'
+                elsif color_index == 2
+                  assign color_key = 'black'
+                elsif color_index == 3
+                  assign color_key = 'cream'
+                else
+                  assign color_key = 'olive'
+                endif
+              endif
+
+              assign side_file = 'hrl-side-' | append: color_key | append: '.png'
+              assign front_file = 'hrl-front-' | append: color_key | append: '.png'
+              assign rail_side = side_file | asset_url
+              assign rail_front = front_file | asset_url
+
+              assign custom_side = blank
+              assign custom_front = blank
               for image in product.images
                 assign image_alt = image.alt | default: '' | downcase
-                if image_alt contains 'front'
-                  assign front_image = image
-                endif
-                if side_image == blank
+                if custom_side == blank
                   if image_alt contains 'side' or image_alt contains 'profile'
-                    assign side_image = image
+                    assign custom_side = image
+                  endif
+                endif
+                if custom_front == blank
+                  if image_alt contains 'front'
+                    assign custom_front = image
                   endif
                 endif
               endfor
-              if side_image == blank and product.images.size > 1
-                if product.images[1].id != front_image.id
-                  assign side_image = product.images[1]
-                else
-                  assign side_image = product.images[0]
-                endif
+              if custom_side != blank and custom_front != blank
+                assign rail_side = custom_side | image_url: width: 700
+                assign rail_front = custom_front | image_url: width: 700
               endif
-              if side_image == blank
-                assign side_image = front_image
-              endif
+
               assign on_sale = false
               if product.compare_at_price > product.price
                 assign on_sale = true
@@ -92,8 +114,9 @@
               "available": {{ product.available | json }},
               "hasOnlyDefaultVariant": {{ product.has_only_default_variant | json }},
               "description": {{ product.description | strip_html | truncate: 280 | json }},
-              "front": {% if front_image %}{{ front_image | image_url: width: 700 | json }}{% else %}null{% endif %},
-              "side": {% if side_image %}{{ side_image | image_url: width: 500 | json }}{% else %}null{% endif %},
+              "color": {{ color_key | json }},
+              "side": {{ rail_side | json }},
+              "front": {{ rail_front | json }},
               "images": [
                 {%- for image in product.images -%}
                   {{ image | image_url: width: 1000 | json }}{% unless forloop.last %},{% endunless %}
@@ -133,7 +156,7 @@
                     "priceFormatted": {{ variant.price | money | json }},
                     "compareAt": {{ variant.compare_at_price | default: 0 | json }},
                     "options": {{ variant.options | json }},
-                    "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1000 | json }}{% elsif front_image %}{{ front_image | image_url: width: 1000 | json }}{% else %}null{% endif %}
+                    "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 1000 | json }}{% elsif product.featured_image %}{{ product.featured_image | image_url: width: 1000 | json }}{% else %}null{% endif %}
                   }{% unless forloop.last %},{% endunless %}
                 {%- endfor -%}
               ]
@@ -150,7 +173,7 @@
         {%- endif -%}
       </p>
     {%- endif -%}
-  </div>
+  </section>
 
   {%- if collection != blank and collection.products_count > 0 -%}
     <dialog class="hrl-modal" aria-labelledby="hrl-title-{{ section.id }}">
@@ -158,29 +181,24 @@
       <div class="hrl-m-grid">
         <div class="hrl-m-media">
           <div class="hrl-m-view">
-            <img class="hrl-m-img" alt="" width="600" height="600">
+            <img class="hrl-m-img" alt="">
             <button type="button" class="hrl-m-nav hrl-m-prev" data-nav="-1" aria-label="Previous image">‹</button>
             <button type="button" class="hrl-m-nav hrl-m-next" data-nav="1" aria-label="Next image">›</button>
           </div>
         </div>
         <div class="hrl-m-body">
           <h2 class="hrl-m-title" id="hrl-title-{{ section.id }}"></h2>
-          <p class="hrl-m-price">
-            <span class="hrl-m-price-value"></span>
-            <span class="hrl-m-compare" hidden></span>
-            <span class="hrl-m-sale" hidden>SALE</span>
-          </p>
+          <p class="hrl-m-price"><span class="hrl-m-price-value"></span> <span class="hrl-m-sale" hidden>SALE</span></p>
           <p class="hrl-m-desc"></p>
           <div data-hrl-options></div>
-          <p class="hrl-m-label">Quantity</p>
+          <p>Quantity</p>
           <div class="hrl-qty">
             <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
             <output class="hrl-m-qty">1</output>
             <button type="button" data-step="1" aria-label="Increase quantity">+</button>
           </div>
-          <button type="button" class="hrl-m-add">Add to cart</button>
+          <button type="button" class="hrl-m-add"></button>
           <p class="hrl-m-msg" role="status"></p>
-          <a class="hrl-m-link" href="#">View product</a>
         </div>
       </div>
     </dialog>
@@ -223,36 +241,6 @@
       "max": 24,
       "step": 1,
       "default": 19
-    },
-    {
-      "type": "checkbox",
-      "id": "show_hangers",
-      "label": "Show hangers",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "blend_images",
-      "label": "Blend white product photo backgrounds",
-      "default": false
-    },
-    {
-      "type": "color",
-      "id": "background_start",
-      "label": "Background top",
-      "default": "#e4e2dd"
-    },
-    {
-      "type": "color",
-      "id": "background_mid",
-      "label": "Background middle",
-      "default": "#f4f3f0"
-    },
-    {
-      "type": "color",
-      "id": "background_end",
-      "label": "Background bottom",
-      "default": "#e8e6e2"
     }
   ],
   "presets": [

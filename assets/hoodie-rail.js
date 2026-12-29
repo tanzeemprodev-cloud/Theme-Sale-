@@ -24,6 +24,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const ease = (t) => t * t * (3 - 2 * t);
   const isColorOption = (name) => /colou?r|shade|finish/i.test(name || "");
+  const isSizeOption = (name) => /size/i.test(name || "");
 
   function formatMoney(cents, format) {
     const amount = Number(cents || 0);
@@ -125,35 +126,21 @@
     const hangerFront = root.dataset.hangerFront;
     const hangerSide = root.dataset.hangerSide;
     const moneyFormat = root.dataset.moneyFormat || "${{amount}}";
-    const showHangers = root.dataset.showHangers !== "false";
     const abort = new AbortController();
     const { signal } = abort;
 
-    const hung = (view, src, alt) => {
-      const hanger = view === "front" ? hangerFront : hangerSide;
-      const fallback = hangerFront || hangerSide;
-      return `<span class="hrl-art hrl-${view}">
-        ${
-          showHangers && hanger
-            ? `<img class="hrl-hanger" src="${hanger}" alt="" draggable="false" onerror="this.onerror=null;this.src='${fallback}'">`
-            : ""
-        }
-        ${src ? `<img class="hrl-cloth" src="${src}" alt="${alt}" draggable="false">` : ""}
-      </span>`;
-    };
+    const hung = (view, src) => `<span class="hrl-art hrl-${view}">
+    <img class="hrl-hanger" src="${view === "front" ? hangerFront : hangerSide}" alt="" draggable="false">
+    <img class="hrl-cloth" src="${src}" alt="" draggable="false"></span>`;
 
     const items = products.map((product, i) => {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "hrl-item";
-      el.setAttribute(
-        "aria-label",
-        `${product.title}, ${product.priceFormatted}${product.sale ? ", on sale" : ""}`
-      );
-      const alt = product.title.replace(/"/g, "&quot;");
+      el.setAttribute("aria-label", `${product.title}, ${product.priceTag || product.priceFormatted}${product.sale ? ", on sale" : ""}`);
       el.innerHTML =
-        hung("side", product.side || product.front, alt) +
-        hung("front", product.front || product.side, alt) +
+        hung("side", product.side) +
+        hung("front", product.front) +
         `<span class="hrl-tag">${product.priceTag || product.priceFormatted}</span>` +
         (product.sale ? '<span class="hrl-sale">SALE</span>' : "");
       list.append(el);
@@ -245,9 +232,7 @@
           root.querySelector(".hrl-price").textContent = on.product.priceFormatted;
         }
       }
-      root.querySelector(".hrl-progress span").style.transform = `translateX(${
-        max ? (scroll / max) * 72 : 0
-      }px)`;
+      root.querySelector(".hrl-progress span").style.transform = `translateX(${max ? (scroll / max) * 72 : 0}px)`;
       raf = requestAnimationFrame(frame);
     }
 
@@ -258,8 +243,7 @@
       const reach = (it) => (it === hover || it === pinned ? 108 : CFG.pitch / 2);
       return (
         items.find(
-          (it) =>
-            Math.abs(x - it.x) <= reach(it) && y > railY(it.x) && y < railY(it.x) + 270
+          (it) => Math.abs(x - it.x) <= reach(it) && y > railY(it.x) && y < railY(it.x) + 270
         ) || null
       );
     }
@@ -269,15 +253,7 @@
       (e) => {
         if (e.button) return;
         fling = 0;
-        drag = {
-          x: e.clientX,
-          y: e.clientY,
-          from: target,
-          lastX: e.clientX,
-          t: e.timeStamp,
-          v: 0,
-          moved: false,
-        };
+        drag = { x: e.clientX, y: e.clientY, from: target, lastX: e.clientX, t: e.timeStamp, v: 0, moved: false };
         stage.setPointerCapture(e.pointerId);
       },
       { signal }
@@ -313,7 +289,7 @@
         const it = hit(e);
         hover = null;
         pinned = it;
-        if (it) setTimeout(() => openModal(it), 0);
+        if (it) setTimeout(() => openModal(it));
       }
       drag = null;
       stage.classList.remove("is-drag");
@@ -392,88 +368,79 @@
     const optionWrap = modal.querySelector("[data-hrl-options]");
     const addButton = modal.querySelector(".hrl-m-add");
     const msg = modal.querySelector(".hrl-m-msg");
+    const VIEWS = ["front", "side"];
 
     function currentVariant() {
       return current ? findVariant(current.product, choice.selected) : null;
     }
 
-    function galleryImages() {
-      const variant = currentVariant();
-      const images = [...(current.product.images || [])];
-      if (variant?.image && !images.includes(variant.image)) images.unshift(variant.image);
-      if (!images.length && current.product.front) images.push(current.product.front);
-      return images;
-    }
-
     function renderOptions() {
       const product = current.product;
       optionWrap.innerHTML = "";
-      if (!product.options.length || product.hasOnlyDefaultVariant) return;
+      if (!product.options.length || product.hasOnlyDefaultVariant) {
+        const color = document.createElement("p");
+        color.innerHTML = `Color: <span class="hrl-m-color">${product.color || ""}</span>`;
+        optionWrap.append(color);
+        return;
+      }
 
       product.options.forEach((option, optionIndex) => {
-        const group = document.createElement("div");
-        group.className = "hrl-m-option";
         const label = document.createElement("p");
-        label.className = "hrl-m-label";
-        label.innerHTML = `${option.name}: <span class="hrl-m-value">${choice.selected[optionIndex] || ""}</span>`;
+        if (isColorOption(option.name)) {
+          label.innerHTML = `Color: <span class="hrl-m-color">${choice.selected[optionIndex] || ""}</span>`;
+        } else if (isSizeOption(option.name)) {
+          label.textContent = "Size";
+        } else {
+          label.innerHTML = `${option.name}: <span class="hrl-m-color">${choice.selected[optionIndex] || ""}</span>`;
+        }
+
         const row = document.createElement("div");
         row.className = "hrl-m-row";
-        const colorish = isColorOption(option.name);
-
         option.values.forEach((value) => {
           const button = document.createElement("button");
           button.type = "button";
           button.dataset.optionIndex = String(optionIndex);
           button.dataset.optionValue = value.name;
           button.setAttribute("aria-label", value.name);
-          if (colorish) {
+          if (isColorOption(option.name)) {
             button.className = "hrl-swatch";
-            button.style.background = swatchColor(value.name, value.swatch);
+            const key = String(value.name || "").trim().toLowerCase();
+            if (COLOR_MAP[key]) button.classList.add(`hrl-swatch--${key === "gray" ? "grey" : key}`);
+            else button.style.background = swatchColor(value.name, value.swatch);
           } else {
+            button.dataset.size = value.name;
             button.textContent = value.name;
           }
           row.append(button);
         });
-
-        group.append(label, row);
-        optionWrap.append(group);
+        optionWrap.append(label, row);
       });
     }
 
     function paint() {
       const product = current.product;
       const variant = currentVariant();
-      const images = galleryImages();
-      const image = images[choice.imageIndex] || product.front || "";
       const price = variant ? variant.price : product.price;
       const compare = variant ? variant.compareAt : product.compareAt;
       const available = variant ? variant.available : product.available;
       const formatted = variant ? variant.priceFormatted : product.priceFormatted;
+      const viewSrc = choice.view === "side" ? product.side : product.front;
 
-      modal.querySelector(".hrl-m-img").src = image;
-      modal.querySelector(".hrl-m-img").alt = product.title;
+      modal.querySelector(".hrl-m-img").src = viewSrc;
+      modal.querySelector(".hrl-m-img").alt = `${product.title}, ${choice.view} view`;
       modal.querySelector(".hrl-m-title").textContent = product.title;
-      modal.querySelector(".hrl-m-price-value").textContent = formatted;
-      const compareEl = modal.querySelector(".hrl-m-compare");
-      compareEl.hidden = !(compare && compare > price);
-      compareEl.textContent = compareEl.hidden ? "" : formatMoney(compare, moneyFormat);
-      modal.querySelector(".hrl-m-sale").hidden = !(compare && compare > price);
+      modal.querySelector(".hrl-m-price-value").textContent = `${formatted} `;
+      modal.querySelector(".hrl-m-sale").hidden = !(compare && compare > price) && !product.sale;
       modal.querySelector(".hrl-m-desc").textContent = product.description || "";
       modal.querySelector(".hrl-m-qty").textContent = String(choice.qty);
-      modal.querySelector(".hrl-m-link").href = product.url;
 
       optionWrap.querySelectorAll("[data-option-value]").forEach((button) => {
         const index = Number(button.dataset.optionIndex);
         button.setAttribute("aria-pressed", String(choice.selected[index] === button.dataset.optionValue));
-        const candidate = [...choice.selected];
-        candidate[index] = button.dataset.optionValue;
-        const match = findVariant(product, candidate);
-        button.disabled = !match;
       });
-
-      optionWrap.querySelectorAll(".hrl-m-option").forEach((group, index) => {
-        const valueEl = group.querySelector(".hrl-m-value");
-        if (valueEl) valueEl.textContent = choice.selected[index] || "";
+      optionWrap.querySelectorAll(".hrl-m-color").forEach((el) => {
+        const colorOption = product.options.findIndex((option) => isColorOption(option.name));
+        if (colorOption >= 0) el.textContent = choice.selected[colorOption] || "";
       });
 
       addButton.disabled = !available || choice.adding;
@@ -485,16 +452,16 @@
     function openModal(it) {
       current = it;
       choice = {
+        view: "front",
         selected: firstAvailableSelection(it.product),
         qty: 1,
-        imageIndex: 0,
         adding: false,
       };
       msg.textContent = "";
       msg.classList.remove("is-error");
       renderOptions();
       paint();
-      if (!modal.open) modal.showModal();
+      modal.showModal();
     }
 
     async function addToCart() {
@@ -532,10 +499,7 @@
           throw new Error(data.description || data.message || "Could not add to cart");
         }
         await notifyCart(addButton, variant.id, choice.qty, data);
-        msg.textContent = `Added ${choice.qty} × ${current.product.title}`;
-        setTimeout(() => {
-          if (modal.open) modal.close();
-        }, 450);
+        msg.textContent = `Added: ${choice.qty} × ${current.product.title}`;
       } catch (error) {
         msg.classList.add("is-error");
         msg.textContent = error.message || "Could not add to cart";
@@ -554,20 +518,12 @@
         if (button.classList.contains("hrl-m-close")) return modal.close();
         if (button.classList.contains("hrl-m-add")) return addToCart();
         if (button.dataset.nav) {
-          const images = galleryImages();
-          if (!images.length) return;
-          choice.imageIndex =
-            (choice.imageIndex + Number(button.dataset.nav) + images.length) % images.length;
+          const i = VIEWS.indexOf(choice.view);
+          choice.view = VIEWS[(i + Number(button.dataset.nav) + VIEWS.length) % VIEWS.length];
         } else if (button.dataset.step) {
           choice.qty = clamp(choice.qty + Number(button.dataset.step), 1, 10);
         } else if (button.dataset.optionValue) {
           choice.selected[Number(button.dataset.optionIndex)] = button.dataset.optionValue;
-          const variant = currentVariant();
-          if (variant?.image) {
-            const images = galleryImages();
-            const index = images.indexOf(variant.image);
-            choice.imageIndex = index >= 0 ? index : 0;
-          }
         }
         msg.textContent = "";
         msg.classList.remove("is-error");

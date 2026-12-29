@@ -1,3 +1,4 @@
+/* Horizon isolation only: keep original measurements, undo theme img/svg/heading/dialog rules */
 .hrl-section,
 .hrl-modal {
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -6,38 +7,35 @@
   text-transform: none;
 }
 
+.hrl-section,
+.hrl-section *,
+.hrl-modal,
+.hrl-modal * {
+  box-sizing: border-box;
+}
+
 .hrl-section {
   width: 100%;
   max-width: none;
 }
 
-.hrl-section *,
-.hrl-modal * {
-  box-sizing: border-box;
-}
-
 .hrl-section img,
 .hrl-modal img {
+  display: inline;
+  max-width: none;
+}
+
+.hrl-modal img.hrl-m-img {
   display: block;
-  width: auto !important;
-  max-width: none !important;
-  height: auto !important;
+  width: 100%;
+  height: 420px;
+  object-fit: contain;
 }
 
 .hrl-section svg,
 .hrl-rail {
   display: block;
-  max-width: none !important;
-}
-
-.hrl-section p,
-.hrl-modal p,
-.hrl-section h2,
-.hrl-modal h2 {
-  margin: 0;
-  padding: 0;
-  letter-spacing: inherit;
-  text-transform: none;
+  max-width: none;
 }
 
 .hrl {
@@ -47,7 +45,7 @@
   flex-direction: column;
   justify-content: center;
   overflow: clip;
-  background: linear-gradient(var(--hrl-bg-start, #e4e2dd), var(--hrl-bg-mid, #f4f3f0) 42%, var(--hrl-bg-end, #e8e6e2));
+  background: linear-gradient(#e4e2dd, #f4f3f0 42%, #e8e6e2);
   user-select: none;
 }
 
@@ -66,28 +64,26 @@
 }
 
 .hrl-kicker {
-  margin: 0 0 8px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.32em !important;
-  text-transform: uppercase !important;
-  color: #8a8782 !important;
-  line-height: 1.2 !important;
-  font-family: inherit !important;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #8a8782;
 }
 
-.hrl-heading,
-.hrl-section h2.hrl-heading {
-  margin: 0 !important;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important;
-  font-size: clamp(28px, 4.2vw, 46px) !important;
-  font-weight: 500 !important;
-  font-style: normal !important;
-  line-height: 1.15 !important;
-  letter-spacing: 0.02em !important;
-  text-transform: none !important;
+.hrl-head h1,
+.hrl-section .hrl-head h1 {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(28px, 4.2vw, 46px);
+  font-weight: 500;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: 0.02em;
+  text-transform: none;
   text-align: center;
-  color: #1a1a1a !important;
+  color: #1a1a1a;
 }
 
 .hrl-empty {
@@ -141,24 +137,16 @@
   top: 0;
   width: 0;
   height: 0;
-  margin: 0;
-  padding: 0;
   border: 0;
   background: none;
-  box-shadow: none;
   transform-origin: 0 0;
   opacity: 0;
   outline: none;
-  appearance: none;
-  cursor: pointer;
-  overflow: visible;
-  color: inherit;
-  font: inherit;
 }
 
 .hrl-art {
   position: absolute;
-  top: 0;
+  top: -4px;
   overflow: visible;
   pointer-events: none;
   transform-origin: 50% 0;
@@ -181,9 +169,7 @@
   position: absolute;
   left: -20px;
   top: -16px;
-  min-width: 40px;
-  width: max-content;
-  padding: 0 5px;
+  width: 40px;
   height: 20px;
   border-radius: 4px;
   background: #fbfaf7;
@@ -192,8 +178,6 @@
   color: #333;
   transform: rotate(-6deg);
   z-index: 3;
-  white-space: nowrap;
-  text-align: center;
 }
 
 .hrl-sale {
@@ -262,76 +246,17 @@
   background: #2a2a2a;
 }
 
-.hrl-hanger,
-.hrl-cloth {
-  position: absolute;
-}
-
-.hrl-hanger {
-  pointer-events: none;
-}
-
-.hrl-cloth {
-  z-index: 1;
-}
-
-.hrl-side .hrl-cloth {
-  left: 0;
-  top: 16px;
-  width: 100% !important;
-  height: 246px !important;
-  object-fit: contain;
-  object-position: top;
-}
-
-.hrl-front .hrl-cloth {
-  z-index: 1;
-  left: 0;
-  top: 16px;
-  width: 200px !important;
-  height: auto !important;
-  max-height: 264px;
-  object-fit: contain;
-  object-position: top;
-}
-
-.hrl-side .hrl-hanger {
-  left: 35px;
-  top: -5px;
-  width: 16px !important;
-  height: auto !important;
-}
-
-.hrl-front .hrl-hanger {
-  z-index: 0;
-  left: 52px;
-  top: -10px;
-  width: 96px !important;
-  height: auto !important;
-}
-
-.hrl--blend .hrl-cloth {
-  mix-blend-mode: multiply;
-}
-
-.hrl--no-hangers .hrl-hanger {
-  display: none;
-}
-
 .hrl-modal {
   position: fixed;
   inset: 0;
   margin: auto;
   width: min(860px, 94vw);
-  max-width: min(860px, 94vw);
   max-height: 92vh;
   overflow: auto;
   border: 0;
   border-radius: 14px;
   background: #f7f6f3;
   color: #222;
-  padding: 0;
-  z-index: 20;
 }
 
 .hrl-modal::backdrop {
@@ -360,20 +285,11 @@
   min-width: 42px;
   height: 42px;
   outline: none;
-  appearance: none;
-  padding: 0 10px;
-  box-shadow: none;
-  width: auto;
 }
 
 .hrl-modal button:focus-visible {
   outline: 2px solid #111;
   outline-offset: 2px;
-}
-
-.hrl-modal button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .hrl-m-grid {
@@ -399,9 +315,8 @@
 
 .hrl-m-img,
 .hrl-modal img.hrl-m-img {
-  width: 100% !important;
-  height: 420px !important;
-  max-width: 100% !important;
+  width: 100%;
+  height: 420px;
   object-fit: contain;
 }
 
@@ -419,7 +334,6 @@
   font-size: 26px;
   line-height: 1;
   color: #222;
-  padding: 0;
 }
 
 .hrl-m-nav:hover {
@@ -450,29 +364,9 @@
   font-size: 14px;
 }
 
-.hrl-m-title,
-.hrl-modal h2.hrl-m-title {
-  margin: 0 !important;
-  font-family: inherit !important;
-  font-size: 24px !important;
-  font-weight: 600 !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-  color: #222 !important;
-}
-
 .hrl-m-price {
-  margin: 0;
   font-size: 19px;
   font-weight: 700;
-}
-
-.hrl-m-compare {
-  margin-left: 8px;
-  color: #8a8782;
-  font-weight: 500;
-  text-decoration: line-through;
 }
 
 .hrl-m-sale {
@@ -488,23 +382,16 @@
   vertical-align: 2px;
 }
 
-.hrl-m-sale[hidden],
-.hrl-m-compare[hidden],
-.hrl-m-option[hidden] {
+.hrl-m-sale[hidden] {
   display: none;
 }
 
 .hrl-m-desc {
-  margin: 0;
   color: #666;
   line-height: 1.55;
 }
 
-.hrl-m-label {
-  margin: 0;
-}
-
-.hrl-m-value {
+.hrl-m-color {
   text-transform: capitalize;
 }
 
@@ -515,28 +402,32 @@
   border-radius: 50%;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px #ccc;
-  padding: 0;
-  background: #ccc center/cover no-repeat;
 }
 
 .hrl-modal .hrl-swatch:hover {
   box-shadow: 0 0 0 1px #111;
 }
 
+.hrl-modal .hrl-swatch--navy { background: #151d36; }
+.hrl-modal .hrl-swatch--black { background: #17181d; }
+.hrl-modal .hrl-swatch--grey { background: #b9bab8; }
+.hrl-modal .hrl-swatch--cream { background: #e8cf9c; }
+.hrl-modal .hrl-swatch--olive { background: #4a4a1c; }
+
 .hrl-modal .hrl-swatch[aria-pressed="true"] {
   box-shadow: 0 0 0 2px #111;
 }
 
-.hrl-modal [data-option-value] {
+.hrl-modal [data-size] {
   min-width: 46px;
   border-color: #e4e2dd;
 }
 
-.hrl-modal [data-option-value]:hover {
+.hrl-modal [data-size]:hover {
   border-color: #111;
 }
 
-.hrl-modal [data-option-value][aria-pressed="true"] {
+.hrl-modal [data-size][aria-pressed="true"] {
   background: #111;
   color: #fff;
   border-color: #111;
@@ -561,7 +452,6 @@
   border-radius: 0;
   background: #fff;
   font-size: 18px;
-  padding: 0;
 }
 
 .hrl-qty button:hover {
@@ -584,7 +474,6 @@
   border-color: #111;
   height: 48px;
   margin-top: 6px;
-  width: 100%;
 }
 
 .hrl-modal .hrl-m-close {
@@ -593,22 +482,15 @@
   top: 12px;
   font-size: 22px;
   border-radius: 50%;
-  z-index: 2;
 }
 
 .hrl-m-msg {
   min-height: 20px;
-  margin: 0;
   color: #14663a;
 }
 
 .hrl-m-msg.is-error {
   color: #9d1c1c;
-}
-
-.hrl-m-link {
-  color: #333;
-  font-size: 13px;
 }
 
 @media (max-width: 700px) {
@@ -618,10 +500,60 @@
 
   .hrl-m-img,
   .hrl-modal img.hrl-m-img {
-    height: 250px !important;
+    height: 250px;
   }
 
   .hrl-m-body {
     padding: 22px;
   }
+}
+
+.hrl-item .hrl-art {
+  top: 0;
+}
+
+.hrl-hanger,
+.hrl-cloth {
+  position: absolute;
+}
+
+.hrl-side .hrl-cloth {
+  left: 0;
+  top: 16px;
+  width: 100%;
+  height: 246px;
+  object-fit: contain;
+  object-position: top;
+}
+
+.hrl-front .hrl-cloth {
+  z-index: 1;
+  left: 0;
+  top: 16px;
+  width: 200px;
+  height: auto;
+  object-fit: contain;
+  object-position: top;
+}
+
+.hrl-side .hrl-hanger {
+  left: 35px;
+  top: -5px;
+  width: 16px;
+}
+
+.hrl-front .hrl-hanger {
+  z-index: 0;
+  left: 52px;
+  top: -10px;
+  width: 96px;
+  height: auto;
+}
+
+.hrl-section .hrl-side .hrl-cloth,
+.hrl-section .hrl-front .hrl-cloth,
+.hrl-section .hrl-side .hrl-hanger,
+.hrl-section .hrl-front .hrl-hanger,
+.hrl-modal .hrl-m-img {
+  max-width: none;
 }
