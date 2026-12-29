@@ -139,8 +139,8 @@
       el.className = "hrl-item";
       el.setAttribute("aria-label", `${product.title}, ${product.priceTag || product.priceFormatted}${product.sale ? ", on sale" : ""}`);
       el.innerHTML =
-        hung("side", product.side) +
-        hung("front", product.front) +
+        hung("side", product.side || product.front) +
+        hung("front", product.front || product.side) +
         `<span class="hrl-tag">${product.priceTag || product.priceFormatted}</span>` +
         (product.sale ? '<span class="hrl-sale">SALE</span>' : "");
       list.append(el);
@@ -368,21 +368,23 @@
     const optionWrap = modal.querySelector("[data-hrl-options]");
     const addButton = modal.querySelector(".hrl-m-add");
     const msg = modal.querySelector(".hrl-m-msg");
-    const VIEWS = ["front", "side"];
 
     function currentVariant() {
       return current ? findVariant(current.product, choice.selected) : null;
     }
 
+    function galleryImages() {
+      const product = current.product;
+      const images = [...(product.images || [])].filter(Boolean);
+      if (!images.length && product.front) images.push(product.front);
+      if (product.side && !images.includes(product.side)) images.push(product.side);
+      return images;
+    }
+
     function renderOptions() {
       const product = current.product;
       optionWrap.innerHTML = "";
-      if (!product.options.length || product.hasOnlyDefaultVariant) {
-        const color = document.createElement("p");
-        color.innerHTML = `Color: <span class="hrl-m-color">${product.color || ""}</span>`;
-        optionWrap.append(color);
-        return;
-      }
+      if (!product.options.length || product.hasOnlyDefaultVariant) return;
 
       product.options.forEach((option, optionIndex) => {
         const label = document.createElement("p");
@@ -424,10 +426,11 @@
       const compare = variant ? variant.compareAt : product.compareAt;
       const available = variant ? variant.available : product.available;
       const formatted = variant ? variant.priceFormatted : product.priceFormatted;
-      const viewSrc = choice.view === "side" ? product.side : product.front;
+      const images = galleryImages();
+      const image = images[choice.imageIndex] || product.front || product.side || "";
 
-      modal.querySelector(".hrl-m-img").src = viewSrc;
-      modal.querySelector(".hrl-m-img").alt = `${product.title}, ${choice.view} view`;
+      modal.querySelector(".hrl-m-img").src = image;
+      modal.querySelector(".hrl-m-img").alt = product.title;
       modal.querySelector(".hrl-m-title").textContent = product.title;
       modal.querySelector(".hrl-m-price-value").textContent = `${formatted} `;
       modal.querySelector(".hrl-m-sale").hidden = !(compare && compare > price) && !product.sale;
@@ -452,9 +455,9 @@
     function openModal(it) {
       current = it;
       choice = {
-        view: "front",
         selected: firstAvailableSelection(it.product),
         qty: 1,
+        imageIndex: 0,
         adding: false,
       };
       msg.textContent = "";
@@ -518,8 +521,10 @@
         if (button.classList.contains("hrl-m-close")) return modal.close();
         if (button.classList.contains("hrl-m-add")) return addToCart();
         if (button.dataset.nav) {
-          const i = VIEWS.indexOf(choice.view);
-          choice.view = VIEWS[(i + Number(button.dataset.nav) + VIEWS.length) % VIEWS.length];
+          const images = galleryImages();
+          if (!images.length) return;
+          choice.imageIndex =
+            (choice.imageIndex + Number(button.dataset.nav) + images.length) % images.length;
         } else if (button.dataset.step) {
           choice.qty = clamp(choice.qty + Number(button.dataset.step), 1, 10);
         } else if (button.dataset.optionValue) {
