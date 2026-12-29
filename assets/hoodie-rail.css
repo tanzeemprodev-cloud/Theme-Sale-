@@ -520,10 +520,10 @@
 .hrl-side .hrl-cloth {
   left: 0;
   top: 16px;
-  width: 100%;
+  width: 90px;
   height: 246px;
   object-fit: contain;
-  object-position: top;
+  object-position: top center;
 }
 
 .hrl-front .hrl-cloth {
@@ -531,9 +531,9 @@
   left: 0;
   top: 16px;
   width: 200px;
-  height: auto;
+  height: 233px;
   object-fit: contain;
-  object-position: top;
+  object-position: top center;
 }
 
 .hrl-side .hrl-hanger {

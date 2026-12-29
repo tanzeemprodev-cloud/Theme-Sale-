@@ -131,7 +131,102 @@
 
     const hung = (view, src) => `<span class="hrl-art hrl-${view}">
     <img class="hrl-hanger" src="${view === "front" ? hangerFront : hangerSide}" alt="" draggable="false">
-    <img class="hrl-cloth" src="${src}" alt="" draggable="false"></span>`;
+    <img class="hrl-cloth" src="${src}" alt="" draggable="false" crossorigin="anonymous"></span>`;
+
+    const colorGap = (pixel, bg) => {
+      const dr = pixel[0] - bg[0];
+      const dg = pixel[1] - bg[1];
+      const db = pixel[2] - bg[2];
+      return dr * dr + dg * dg + db * db;
+    };
+
+    function hangCloth(img) {
+      const src = img.getAttribute("src");
+      const prepare = () => {
+        if (img.dataset.hrlHung === "true" || !img.naturalWidth) return;
+        try {
+          const canvas = document.createElement("canvas");
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0);
+          const frame = ctx.getImageData(0, 0, w, h);
+          const px = frame.data;
+          const sample = (x, y) => {
+            const i = (y * w + x) * 4;
+            return [px[i], px[i + 1], px[i + 2], px[i + 3]];
+          };
+          const corners = [sample(0, 0), sample(w - 1, 0), sample(0, h - 1), sample(w - 1, h - 1)];
+          const bg = corners[0];
+          const clearBg = corners.every((corner) => corner[3] < 16);
+          const solidBg = corners.every((corner) => corner[3] > 240 && colorGap(corner, bg) < 1600);
+          if (!clearBg && !solidBg) return;
+
+          let minX = w;
+          let minY = h;
+          let maxX = 0;
+          let maxY = 0;
+          let found = false;
+          for (let y = 0; y < h; y += 1) {
+            for (let x = 0; x < w; x += 1) {
+              const i = (y * w + x) * 4;
+              const alpha = px[i + 3];
+              const empty =
+                alpha < 16 ||
+                (solidBg && alpha > 240 && colorGap([px[i], px[i + 1], px[i + 2]], bg) < 1600);
+              if (empty) {
+                px[i + 3] = 0;
+                continue;
+              }
+              found = true;
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+          if (!found) return;
+
+          const pad = Math.max(2, Math.round(Math.max(w, h) * 0.012));
+          minX = Math.max(0, minX - pad);
+          minY = Math.max(0, minY - pad);
+          maxX = Math.min(w - 1, maxX + pad);
+          maxY = Math.min(h - 1, maxY + pad);
+          const cw = maxX - minX + 1;
+          const ch = maxY - minY + 1;
+          const fill = (cw * ch) / (w * h);
+          if (clearBg && fill > 0.9) {
+            img.dataset.hrlHung = "true";
+            return;
+          }
+
+          ctx.putImageData(frame, 0, 0);
+          const cropped = document.createElement("canvas");
+          cropped.width = cw;
+          cropped.height = ch;
+          cropped.getContext("2d").drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+          img.dataset.hrlHung = "true";
+          img.src = cropped.toDataURL("image/png");
+        } catch (error) {
+          img.dataset.hrlHung = "true";
+        }
+      };
+
+      const onFail = () => {
+        if (img.dataset.hrlPlain === "true") return;
+        img.dataset.hrlPlain = "true";
+        img.removeAttribute("crossorigin");
+        img.src = src;
+      };
+      img.addEventListener("error", onFail);
+      img.addEventListener("load", prepare);
+      if (img.complete) {
+        if (img.naturalWidth) prepare();
+        else onFail();
+      }
+    }
 
     const items = products.map((product, i) => {
       const el = document.createElement("button");
@@ -156,6 +251,8 @@
         frontEl: el.children[1],
       };
     });
+
+    list.querySelectorAll(".hrl-cloth").forEach(hangCloth);
 
     let scale = 1;
     let view = 1280;
