@@ -303,14 +303,14 @@
         "products_to_show": 19
       }
     },
-    "hoodie_rail_gkJeRJ": {
-      "type": "hoodie-rail",
-      "name": "Hoodie rail",
+    "hoodierail_Ty3ear": {
+      "type": "hoodierail",
+      "name": "Hoodie Rail",
       "settings": {
         "kicker": "Winter Edit",
         "heading": "Heavyweight Hoodies",
-        "collection": "hoodie",
-        "limit": 17
+        "collection": "ladies-bag",
+        "products_to_show": 10
       }
     }
   },
@@ -318,6 +318,6 @@
     "hero_jVaWmY",
     "product_list_fa6P9H",
     "hoodierail_C8RTEW",
-    "hoodie_rail_gkJeRJ"
+    "hoodierail_Ty3ear"
   ]
 }
