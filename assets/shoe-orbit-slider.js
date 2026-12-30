@@ -2,6 +2,100 @@
   "use strict";
 
   const CONFIG = { wheelScroll: true };
+  const COLOR_NAMES = {
+    black: "#161616",
+    white: "#f2f0ec",
+    ivory: "#efe6d6",
+    cream: "#e8d7b8",
+    beige: "#d8c3a5",
+    brown: "#6b4a2b",
+    tan: "#c4a574",
+    olive: "#4d5434",
+    sage: "#6d7550",
+    green: "#2f5d3a",
+    clay: "#a35634",
+    terracotta: "#a35634",
+    orange: "#d06a2b",
+    red: "#9d1c1c",
+    burgundy: "#6e2430",
+    pink: "#d48aa0",
+    purple: "#5b3a78",
+    blue: "#1d4e89",
+    navy: "#151d36",
+    teal: "#176674",
+    tide: "#176674",
+    grey: "#8d8b88",
+    gray: "#8d8b88",
+    silver: "#c5c3bf",
+    gold: "#c6a15b",
+    yellow: "#d4b44a",
+  };
+
+  function parseColor(value) {
+    const raw = String(value || "").trim();
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw)) {
+      const hex = raw.length === 4 ? "#" + raw[1] + raw[1] + raw[2] + raw[2] + raw[3] + raw[3] : raw;
+      return {
+        r: parseInt(hex.slice(1, 3), 16),
+        g: parseInt(hex.slice(3, 5), 16),
+        b: parseInt(hex.slice(5, 7), 16),
+        hex,
+      };
+    }
+    const rgb = raw.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (rgb) {
+      const r = Number(rgb[1]);
+      const g = Number(rgb[2]);
+      const b = Number(rgb[3]);
+      const hex = "#" + [r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("");
+      return { r, g, b, hex };
+    }
+    return null;
+  }
+
+  function namedColor(label) {
+    const key = String(label || "").trim().toLowerCase();
+    if (COLOR_NAMES[key]) return COLOR_NAMES[key];
+    const hit = Object.keys(COLOR_NAMES).find((name) => key.includes(name));
+    return hit ? COLOR_NAMES[hit] : "#161616";
+  }
+
+  function themeFromColor(value) {
+    const parsed = parseColor(value) || parseColor("#161616");
+    const mix = (channel) => Math.round(channel * 0.16 + 236 * 0.84);
+    const bg = "#" + [mix(parsed.r), mix(parsed.g), mix(parsed.b)].map((n) => n.toString(16).padStart(2, "0")).join("");
+    return {
+      accent: parsed.hex,
+      bg,
+      glow: "rgba(" + parsed.r + "," + parsed.g + "," + parsed.b + ",.34)",
+    };
+  }
+
+  function expandSlides(products) {
+    const slides = [];
+    products.forEach((product) => {
+      const colors = product.colors || [];
+      if (!colors.length) {
+        const theme = themeFromColor(product.accent || namedColor(product.kicker || product.title));
+        slides.push({ ...product, ...theme });
+        return;
+      }
+      colors.forEach((color) => {
+        const theme = themeFromColor(color.swatch || namedColor(color.label));
+        slides.push({
+          ...product,
+          ...theme,
+          kicker: color.label,
+          color: color.label,
+          img: color.img || product.img,
+          sizes: color.sizes && color.sizes.length ? color.sizes : product.sizes,
+          available: color.available,
+          variantId: color.variantId || product.variantId,
+        });
+      });
+    });
+    return slides;
+  }
 
   function initSlider(section) {
     if (!section || section.dataset.nksReady === "true") return;
@@ -15,6 +109,7 @@
     } catch (error) {
       PRODUCTS = [];
     }
+    PRODUCTS = expandSlides(PRODUCTS);
     if (!PRODUCTS.length) return;
 
     section.dataset.nksReady = "true";
@@ -292,7 +387,7 @@
       dot.type = "button";
       dot.className = "nks-swatch";
       dot.style.background = p.accent;
-      dot.setAttribute("aria-label", plain(p.name));
+      dot.setAttribute("aria-label", plain(p.name) + (p.color ? ", " + p.color : ""));
       dot.addEventListener("click", () => goTo(i), { signal });
       rail.appendChild(dot);
 

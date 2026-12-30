@@ -108,10 +108,16 @@
               endif
 
               assign size_index = -1
+              assign color_index = -1
               for option in product.options_with_values
                 assign option_name = option.name | downcase
-                if option_name contains 'size'
+                if size_index < 0 and option_name contains 'size'
                   assign size_index = forloop.index0
+                endif
+                if color_index < 0
+                  if option_name contains 'color' or option_name contains 'colour' or option_name contains 'shade'
+                    assign color_index = forloop.index0
+                  endif
                 endif
               endfor
 
@@ -132,6 +138,78 @@
               "accent": {{ accent | json }},
               "available": {{ product.available | json }},
               "variantId": {{ product.selected_or_first_available_variant.id | json }},
+              "colors": [
+                {%- if color_index >= 0 -%}
+                  {%- for option in product.options_with_values -%}
+                    {%- if forloop.index0 == color_index -%}
+                      {%- for value in option.values -%}
+                        {%- liquid
+                          assign color_label = value.name | default: value
+                          assign swatch_color = ''
+                          if value.swatch.color != blank
+                            assign swatch_color = value.swatch.color
+                          endif
+                          assign color_image = shoe_image
+                          assign color_variant = blank
+                          for variant in product.variants
+                            if variant.options[color_index] == color_label
+                              if color_variant == blank
+                                assign color_variant = variant
+                              endif
+                              if variant.available and color_variant.available == false
+                                assign color_variant = variant
+                              endif
+                              if variant.featured_image != blank and color_image == shoe_image
+                                assign color_image = variant.featured_image
+                              endif
+                              if variant.available and variant.featured_image != blank
+                                assign color_image = variant.featured_image
+                                assign color_variant = variant
+                                break
+                              endif
+                            endif
+                          endfor
+                        -%}
+                        {
+                          "label": {{ color_label | json }},
+                          "swatch": {% if swatch_color != blank %}{{ swatch_color | json }}{% else %}null{% endif %},
+                          "img": {% if color_image %}{{ color_image | image_url: width: 1000 | json }}{% else %}""{% endif %},
+                          "available": {% if color_variant %}{{ color_variant.available | json }}{% else %}false{% endif %},
+                          "variantId": {% if color_variant %}{{ color_variant.id | json }}{% else %}null{% endif %},
+                          "sizes": [
+                            {%- if size_index >= 0 -%}
+                              {%- for size_option in product.options_with_values -%}
+                                {%- if forloop.index0 == size_index -%}
+                                  {%- for size_value in size_option.values -%}
+                                    {%- liquid
+                                      assign size_label = size_value.name | default: size_value
+                                      assign matched = blank
+                                      for variant in product.variants
+                                        if variant.options[color_index] == color_label and variant.options[size_index] == size_label
+                                          assign matched = variant
+                                          if variant.available
+                                            break
+                                          endif
+                                        endif
+                                      endfor
+                                    -%}
+                                    {
+                                      "label": {{ size_label | json }},
+                                      "id": {% if matched %}{{ matched.id | json }}{% else %}null{% endif %},
+                                      "available": {% if matched %}{{ matched.available | json }}{% else %}false{% endif %},
+                                      "price": {% if matched %}{{ matched.price | money | json }}{% else %}{{ product.price | money | json }}{% endif %}
+                                    }{% unless forloop.last %},{% endunless %}
+                                  {%- endfor -%}
+                                {%- endif -%}
+                              {%- endfor -%}
+                            {%- endif -%}
+                          ]
+                        }{% unless forloop.last %},{% endunless %}
+                      {%- endfor -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+              ],
               "sizes": [
                 {%- if size_index >= 0 -%}
                   {%- for option in product.options_with_values -%}
