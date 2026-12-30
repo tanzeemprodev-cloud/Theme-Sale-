@@ -1,0 +1,331 @@
+{{ 'shop-the-look.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign heading = section.settings.heading | default: 'Shop the Look.'
+  assign subheading = section.settings.subheading | default: 'Six looks, styled head to toe. Tap a pin to see the piece.'
+  assign save = section.settings.bundle_save | default: 10
+  assign collection = section.settings.collection
+-%}
+
+<div
+  class="stl-section"
+  id="ShopTheLook-{{ section.id }}"
+  data-stl-root
+  data-money-format="{{ shop.money_format | escape }}"
+  data-bundle-save="{{ save }}"
+>
+  {%- if section.blocks.size > 0 -%}
+    <section class="sl" aria-roledescription="carousel" aria-label="{{ heading | escape }}">
+      <div class="sl-stage">
+        <header class="sl-head"><h1>{{ heading | escape }}</h1><p>{{ subheading | escape }}</p></header>
+        <div class="sl-title"><small></small><strong></strong></div>
+        <button type="button" class="sl-close" aria-label="Close look">×</button>
+        <div class="sl-track"></div>
+        <div class="sl-pins"></div>
+        <p class="sl-tip">TAP A DOT TO SHOP THE PIECE</p>
+        <nav class="sl-nav">
+          <button type="button" class="sl-prev" aria-label="Previous look">←</button>
+          <div class="sl-segs"></div>
+          <button type="button" class="sl-pause" aria-label="Pause autoplay">❚❚</button>
+          <button type="button" class="sl-next" aria-label="Next look">→</button>
+        </nav>
+        <span class="sl-cursor" aria-hidden="true">VIEW</span>
+      </div>
+      <aside class="sl-panel">
+        <div class="sl-top"><h2>In this look</h2><small>3 PIECES</small></div>
+        <ul class="sl-list"></ul>
+        <div class="sl-total">
+          <p>Complete the look<small>Bundle all 3 and save {{ save }}%</small></p>
+          <p><s></s> <b></b></p>
+          <button type="button" class="sl-bag">Add full look to bag <span>→</span></button>
+        </div>
+      </aside>
+
+      <script type="application/json" data-stl-looks>
+        [
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign look_index = forloop.index0
+              assign look_last = forloop.last
+              assign palette = look_index | modulo: 6
+              case palette
+                when 0
+                  assign fallback_photo = 'stl-model.png'
+                  assign fallback_name = 'Studio Day'
+                when 1
+                  assign fallback_photo = 'stl-model-navy.png'
+                  assign fallback_name = 'Off Duty'
+                when 2
+                  assign fallback_photo = 'stl-model-olive.png'
+                  assign fallback_name = 'City Layers'
+                when 3
+                  assign fallback_photo = 'stl-model-cream.png'
+                  assign fallback_name = 'Gallery Daytime'
+                when 4
+                  assign fallback_photo = 'stl-model-charcoal.png'
+                  assign fallback_name = 'Park Run'
+                else
+                  assign fallback_photo = 'stl-model-black.png'
+                  assign fallback_name = 'Night Shift'
+              endcase
+
+              assign look_name = block.settings.name | default: fallback_name
+              if block.settings.image != blank
+                assign look_photo = block.settings.image | image_url: width: 1400
+              else
+                assign look_photo = fallback_photo | asset_url
+              endif
+
+              assign offset = look_index | times: 3
+            -%}
+            {
+              "name": {{ look_name | json }},
+              "photo": {{ look_photo | json }},
+              "pins": [
+                [{{ block.settings.pin_1_x | default: 46 }}, {{ block.settings.pin_1_y | default: 28 }}],
+                [{{ block.settings.pin_2_x | default: 36 }}, {{ block.settings.pin_2_y | default: 59 }}],
+                [{{ block.settings.pin_3_x | default: 78 }}, {{ block.settings.pin_3_y | default: 95 }}]
+              ],
+              "pieces": [
+                {%- liquid
+                  assign picked = false
+                  if block.settings.product_1 != blank or block.settings.product_2 != blank or block.settings.product_3 != blank
+                    assign picked = true
+                  endif
+                -%}
+                {%- if picked -%}
+                  {%- assign piece_count = 0 -%}
+                  {%- for slot in (1..3) -%}
+                    {%- liquid
+                      if slot == 1
+                        assign product = block.settings.product_1
+                      elsif slot == 2
+                        assign product = block.settings.product_2
+                      else
+                        assign product = block.settings.product_3
+                      endif
+                    -%}
+                    {%- if product != blank -%}
+                      {%- liquid
+                        assign variant = product.selected_or_first_available_variant
+                        assign piece_image = variant.featured_image | default: product.featured_image
+                        if piece_count > 0
+                          echo ','
+                        endif
+                        assign piece_count = piece_count | plus: 1
+                      -%}
+                      {
+                        "title": {{ product.title | json }},
+                        "image": {% if piece_image %}{{ piece_image | image_url: width: 800 | json }}{% else %}""{% endif %},
+                        "price": {{ variant.price | default: product.price | money | json }},
+                        "cents": {{ variant.price | default: product.price | json }},
+                        "variantId": {{ variant.id | json }},
+                        "shopify": true,
+                        "available": {{ variant.available | json }},
+                        "url": {{ product.url | json }}
+                      }
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- elsif collection != blank -%}
+                  {%- for product in collection.products limit: 3 offset: offset -%}
+                    {%- liquid
+                      assign variant = product.selected_or_first_available_variant
+                      assign piece_image = variant.featured_image | default: product.featured_image
+                    -%}
+                    {
+                      "title": {{ product.title | json }},
+                      "image": {% if piece_image %}{{ piece_image | image_url: width: 800 | json }}{% else %}""{% endif %},
+                      "price": {{ variant.price | default: product.price | money | json }},
+                      "cents": {{ variant.price | default: product.price | json }},
+                      "variantId": {{ variant.id | json }},
+                      "shopify": true,
+                      "available": {{ variant.available | json }},
+                      "url": {{ product.url | json }}
+                    }{% unless forloop.last %},{% endunless %}
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- case palette -%}
+                    {%- when 0 -%}
+                      { "title": "Burgundy Sweatshirt", "image": {{ 'stl-sweatshirt.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false },
+                      { "title": "Grey Wide-Leg Jeans", "image": {{ 'stl-jeans.png' | asset_url | json }}, "price": {{ 14900 | money | json }}, "cents": 14900, "variantId": null, "shopify": false },
+                      { "title": "Black Sneakers", "image": {{ 'stl-sneakers.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false }
+                    {%- when 1 -%}
+                      { "title": "Navy Sweatshirt", "image": {{ 'stl-sweatshirt-navy.png' | asset_url | json }}, "price": {{ 18900 | money | json }}, "cents": 18900, "variantId": null, "shopify": false },
+                      { "title": "Indigo Wide-Leg Jeans", "image": {{ 'stl-jeans-indigo.png' | asset_url | json }}, "price": {{ 15900 | money | json }}, "cents": 15900, "variantId": null, "shopify": false },
+                      { "title": "Black Sneakers", "image": {{ 'stl-sneakers.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false }
+                    {%- when 2 -%}
+                      { "title": "Olive Sweatshirt", "image": {{ 'stl-sweatshirt-olive.png' | asset_url | json }}, "price": {{ 18900 | money | json }}, "cents": 18900, "variantId": null, "shopify": false },
+                      { "title": "Grey Wide-Leg Jeans", "image": {{ 'stl-jeans.png' | asset_url | json }}, "price": {{ 14900 | money | json }}, "cents": 14900, "variantId": null, "shopify": false },
+                      { "title": "Black Sneakers", "image": {{ 'stl-sneakers.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false }
+                    {%- when 3 -%}
+                      { "title": "Cream Sweatshirt", "image": {{ 'stl-sweatshirt-cream.png' | asset_url | json }}, "price": {{ 17900 | money | json }}, "cents": 17900, "variantId": null, "shopify": false },
+                      { "title": "Stone Wide-Leg Jeans", "image": {{ 'stl-jeans-stone.png' | asset_url | json }}, "price": {{ 15900 | money | json }}, "cents": 15900, "variantId": null, "shopify": false },
+                      { "title": "Black Sneakers", "image": {{ 'stl-sneakers.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false }
+                    {%- when 4 -%}
+                      { "title": "Charcoal Sweatshirt", "image": {{ 'stl-sweatshirt-charcoal.png' | asset_url | json }}, "price": {{ 18900 | money | json }}, "cents": 18900, "variantId": null, "shopify": false },
+                      { "title": "Black Wide-Leg Jeans", "image": {{ 'stl-jeans-black.png' | asset_url | json }}, "price": {{ 16900 | money | json }}, "cents": 16900, "variantId": null, "shopify": false },
+                      { "title": "Black Sneakers", "image": {{ 'stl-sneakers.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false }
+                    {%- else -%}
+                      { "title": "Black Sweatshirt", "image": {{ 'stl-sweatshirt-black.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false },
+                      { "title": "Black Wide-Leg Jeans", "image": {{ 'stl-jeans-black.png' | asset_url | json }}, "price": {{ 16900 | money | json }}, "cents": 16900, "variantId": null, "shopify": false },
+                      { "title": "Black Sneakers", "image": {{ 'stl-sneakers.png' | asset_url | json }}, "price": {{ 19900 | money | json }}, "cents": 19900, "variantId": null, "shopify": false }
+                  {%- endcase -%}
+                {%- endif -%}
+              ]
+            }{% unless look_last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      </script>
+    </section>
+  {%- else -%}
+    <p class="stl-empty">Add a look to show Shop the Look.</p>
+  {%- endif -%}
+</div>
+
+<script src="{{ 'shop-the-look.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Shop the Look",
+  "tag": "section",
+  "class": "shop-the-look-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the Look."
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Six looks, styled head to toe. Tap a pin to see the piece."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "bundle_save",
+      "label": "Bundle save percent",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "default": 10
+    }
+  ],
+  "blocks": [
+    {
+      "type": "look",
+      "name": "Look",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Look name",
+          "default": "Studio Day"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Look photo"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Piece 1"
+        },
+        {
+          "type": "range",
+          "id": "pin_1_x",
+          "label": "Piece 1 pin left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 46,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "pin_1_y",
+          "label": "Piece 1 pin top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 28,
+          "unit": "%"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Piece 2"
+        },
+        {
+          "type": "range",
+          "id": "pin_2_x",
+          "label": "Piece 2 pin left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 36,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "pin_2_y",
+          "label": "Piece 2 pin top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 59,
+          "unit": "%"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Piece 3"
+        },
+        {
+          "type": "range",
+          "id": "pin_3_x",
+          "label": "Piece 3 pin left",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 78,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "pin_3_y",
+          "label": "Piece 3 pin top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 95,
+          "unit": "%"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the Look",
+      "blocks": [
+        { "type": "look", "settings": { "name": "Studio Day" } },
+        { "type": "look", "settings": { "name": "Off Duty" } },
+        { "type": "look", "settings": { "name": "City Layers" } },
+        { "type": "look", "settings": { "name": "Gallery Daytime" } },
+        { "type": "look", "settings": { "name": "Park Run" } },
+        { "type": "look", "settings": { "name": "Night Shift" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
